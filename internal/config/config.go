@@ -2,9 +2,49 @@ package config
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+
+	"gopkg.in/yaml.v3"
 )
+
+type Config struct {
+	Database Database `yaml:"database"`
+	Identity Identity `yaml:"identity"`
+}
+
+type Database struct {
+	URL string `yaml:"url"`
+}
+
+type Identity struct {
+	UserID string `yaml:"user_id"`
+	Token  string `yaml:"token"`
+}
+
+func Parse(r io.Reader) (*Config, error) {
+	var c Config
+	if err := yaml.NewDecoder(r).Decode(&c); err != nil {
+		return nil, fmt.Errorf("parse config: %w", err)
+	}
+	return &c, nil
+}
+
+func Load() (*Config, error) {
+	path, err := Path()
+	if err != nil {
+		return nil, fmt.Errorf("get config path: %w", err)
+	}
+
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("open config %s: %w", path, err)
+	}
+	defer f.Close()
+
+	return Parse(f)
+}
 
 // Path resolves the config file location in priority order:
 //  1. MEMORY_BANK_CONFIG env var (absolute path)

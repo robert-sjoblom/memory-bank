@@ -2,6 +2,7 @@ package config
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -59,4 +60,34 @@ func TestPath(t *testing.T) {
 			t.Error("expected error when HOME is empty, got nil")
 		}
 	})
+}
+
+func TestParse(t *testing.T) {
+	input := `
+database:
+  url: postgres://example
+identity:
+  user_id: abc
+  token: sk_mb_xyz
+`
+
+	c, err := Parse(strings.NewReader(input))
+	if err != nil {
+		t.Fatalf("parsing config input failed: %s", err)
+	}
+
+	wantedDbUrl := "postgres://example"
+	if c.Database.URL != wantedDbUrl {
+		t.Errorf("config database url: %q, wanted %q", c.Database.URL, wantedDbUrl)
+	}
+
+	wantedUserId := "abc"
+	if c.Identity.UserID != wantedUserId {
+		t.Errorf("config user id: %q, wanted %q", c.Identity.UserID, wantedUserId)
+	}
+
+	wantedToken := "sk_mb_xyz"
+	if c.Identity.Token != wantedToken {
+		t.Errorf("config token: %q, wanted %q", c.Identity.Token, wantedToken)
+	}
 }
