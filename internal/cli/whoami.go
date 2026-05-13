@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 
+	"github.com/robert-sjoblom/memory-bank/internal/config"
 	"github.com/spf13/cobra"
 )
 
@@ -18,6 +19,11 @@ func init() {
 }
 
 func whoamiRun(cmd *cobra.Command, args []string) error {
-	fmt.Println("user-id-goes-here")
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+
+	fmt.Println(cfg.Identity.UserID)
 	return nil
 }
